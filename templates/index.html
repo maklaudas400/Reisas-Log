@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reisas Log – Truck Trip Logger</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            padding: 2rem;
+        }
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            color: #1a1a2e;
+        }
+        h2 { font-size: 1.1rem; margin-bottom: 1rem; color: #444; }
+
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+            max-width: 750px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            flex: 1;
+            min-width: 150px;
+        }
+        label { font-size: 0.85rem; font-weight: 600; color: #555; }
+        input[type="date"],
+        input[type="text"],
+        input[type="number"] {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        input:focus { outline: none; border-color: #4a6fa5; }
+
+        button[type="submit"] {
+            background: #4a6fa5;
+            color: #fff;
+            border: none;
+            padding: 0.55rem 1.4rem;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            align-self: flex-end;
+        }
+        button[type="submit"]:hover { background: #3a5a8c; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.65rem 0.8rem;
+            border-bottom: 1px solid #eee;
+        }
+        th { background: #f8f9fb; font-weight: 600; color: #555; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #fafbff; }
+
+        .total-row td { font-weight: 700; background: #f0f4fb; }
+
+        .btn-delete {
+            background: none;
+            border: 1px solid #e07070;
+            color: #c0392b;
+            padding: 0.25rem 0.65rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+        }
+        .btn-delete:hover { background: #fde8e8; }
+
+        .empty { color: #999; font-size: 0.95rem; padding: 0.5rem 0; }
+    </style>
+</head>
+<body>
+
+<h1>🚛 Reisas Log</h1>
+
+<!-- Add Trip Form -->
+<div class="card">
+    <h2>Add a New Trip</h2>
+    <form action="/add" method="POST">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="date">Date</label>
+                <input type="date" id="date" name="date" required>
+            </div>
+            <div class="form-group">
+                <label for="route">Route</label>
+                <input type="text" id="route" name="route" placeholder="e.g. Vilnius → Kaunas" required>
+            </div>
+            <div class="form-group">
+                <label for="kilometers">Kilometers</label>
+                <input type="number" id="kilometers" name="kilometers" placeholder="e.g. 102" step="0.1" min="0" required>
+            </div>
+            <div class="form-group" style="justify-content: flex-end;">
+                <button type="submit">Add Trip</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Trip List -->
+<div class="card">
+    <h2>All Trips</h2>
+    {% if trips %}
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Route</th>
+                <th>Km</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% set total = namespace(km=0) %}
+            {% for trip in trips %}
+            {% set total.km = total.km + trip.kilometers %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ trip.date }}</td>
+                <td>{{ trip.route }}</td>
+                <td>{{ "%.1f"|format(trip.kilometers) }}</td>
+                <td>
+                    <form action="/delete/{{ trip.id }}" method="POST" style="display:inline;">
+                        <button class="btn-delete" type="submit" onclick="return confirm('Delete this trip?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            <tr class="total-row">
+                <td colspan="3">Total</td>
+                <td>{{ "%.1f"|format(total.km) }}</td>
+                <td></td>
+            </tr>
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No trips saved yet. Add your first trip above!</p>
+    {% endif %}
+</div>
+
+</body>
+</html>

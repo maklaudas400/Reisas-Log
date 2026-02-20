@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.pyc
+trips.db
+.env
+venv_test.txt
